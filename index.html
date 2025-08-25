@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bộ Formpt Chủ Nhiệm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            border-color: #4facfe;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.2);
+        }
+
+        .category-card.active {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+        }
+
+        .category-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-description {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .keywords {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .keyword-tag {
+            background: #4facfe;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .result-section {
+            background: white;
+            border: 2px solid #4facfe;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .share-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .share-chatgpt {
+            background: #10a37f;
+        }
+
+        .share-claude {
+            background: #cc785c;
+        }
+
+        .share-gemini {
+            background: #4285f4;
+        }
+
+        .share-zalo {
+            background: #0068ff;
+        }
+
+        .share-messenger {
+            background: #0084ff;
+        }
+
+        .share-whatsapp {
+            background: #25d366;
+        }
+
+        .mobile-only {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-only {
+                display: flex;
+            }
+            
+            .share-buttons {
+                justify-content: center;
+            }
+            
+            .share-btn {
+                flex: 1;
+                justify-content: center;
+                min-width: 120px;
+            }
+        }
+
+        .result-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4facfe;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 768px) {
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📑 BỘ FORMPT CHỦ NHIỆM</h1>
+            <p>Công cụ tạo prompt chuyên nghiệp cho giáo viên chủ nhiệm</p>
+        </div>
+
+        <div class="main-content">
+            <div id="categorySelection" class="category-selection">
+                <div class="category-grid">
+                    <div class="category-card" data-category="1">
+                        <div class="category-title">
+                            📢 1. Thông báo chính thức
+                        </div>
+                        <div class="category-description">
+                            Tạo thông báo trang trọng gửi học sinh/phụ huynh về các sự kiện quan trọng
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#TrangTrọng</span>
+                            <span class="keyword-tag">#RõRàng</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="2">
+                        <div class="category-title">
+                            💬 2. Tin nhắn Zalo ngắn gọn
+                        </div>
+                        <div class="category-description">
+                            Viết tin nhắn thân mật dưới 100 từ cho phụ huynh/học sinh
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#ThânMật</span>
+                            <span class="keyword-tag">#NgắnGọn</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="3">
+                        <div class="category-title">
+                            🌟 3. Lời khen - động viên học sinh
+                        </div>
+                        <div class="category-description">
+                            Tạo lời khen khích lệ học sinh trong nhóm lớp
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#KhíchLệ</span>
+                            <span class="keyword-tag">#ThânMật</span>
+                            <span class="keyword-tag">#TíchCực</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="4">
+                        <div class="category-title">
+                            💝 4. Thư cảm ơn phụ huynh
+                        </div>
+                        <div class="category-description">
+                            Viết thư cảm ơn ấm áp sau họp phụ huynh/sự kiện (200-250 từ)
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#TrangTrọng</span>
+                            <span class="keyword-tag">#BiếtƠn</span>
+                            <span class="keyword-tag">#HợpTác</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="5">
+                        <div class="category-title">
+                            📝 5. Lời kêu gọi đăng ký/tham gia
+                        </div>
+                        <div class="category-description">
+                            Thuyết phục phụ huynh/học sinh tham gia hoạt động (tối đa 150 từ)
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#TruyềnCảmHứng</span>
+                            <span class="keyword-tag">#ThânMật</span>
+                            <span class="keyword-tag">#ThuyếtPhục</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="6">
+                        <div class="category-title">
+                            📋 6. Nội quy/quy định lớp
+                        </div>
+                        <div class="category-description">
+                            Tạo nội quy lớp dạng bullet, ngắn gọn, dễ nhớ
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#RõRàng</span>
+                            <span class="keyword-tag">#NghiêmTúc</span>
+                            <span class="keyword-tag">#KhíchLệ</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="7">
+                        <div class="category-title">
+                            👥 7. Thông báo họp phụ huynh
+                        </div>
+                        <div class="category-description">
+                            Thông báo họp với thông tin đầy đủ và nhấn mạnh tầm quan trọng
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#TrangTrọng</span>
+                            <span class="keyword-tag">#RõRàng</span>
+                            <span class="keyword-tag">#TônTrọng</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="8">
+                        <div class="category-title">
+                            🎉 8. Lời chúc đầu năm/cuối kỳ
+                        </div>
+                        <div class="category-description">
+                            Viết lời chúc truyền cảm hứng cho học sinh (80-120 từ)
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#TruyềnCảmHứng</span>
+                            <span class="keyword-tag">#KhíchLệ</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="9">
+                        <div class="category-title">
+                            ❓ 9. Câu hỏi gợi mở phụ huynh
+                        </div>
+                        <div class="category-description">
+                            Tạo 3 câu hỏi ngắn gọn để gợi mở sự tham gia của phụ huynh
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#ThânMật</span>
+                            <span class="keyword-tag">#GợiMở</span>
+                            <span class="keyword-tag">#NgắnGọn</span>
+                        </div>
+                    </div>
+
+                    <div class="category-card" data-category="10">
+                        <div class="category-title">
+                            🚨 10. Tin nhắn khẩn cấp
+                        </div>
+                        <div class="category-description">
+                            Viết tin nhắn khẩn cấp dưới 60 từ về sự cố/thay đổi lịch
+                        </div>
+                        <div class="keywords">
+                            <span class="keyword-tag">#NgắnGọn</span>
+                            <span class="keyword-tag">#KhẩnCấp</span>
+                            <span class="keyword-tag">#RõRàng</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form sections for each category -->
+            <div id="form1" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>📢 Thông báo chính thức</h3>
+                <div class="form-group">
+                    <label class="form-label">Đối tượng nhận thông báo:</label>
+                    <select class="form-input" id="audience1">
+                        <option value="học sinh">Học sinh</option>
+                        <option value="phụ huynh">Phụ huynh</option>
+                        <option value="lớp">Cả lớp</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sự kiện/Nội dung cần thông báo:</label>
+                    <input type="text" class="form-input" id="event1" placeholder="VD: Thi học kỳ, họp phụ huynh, nghỉ lễ...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(1)">Tạo Prompt</button>
+            </div>
+
+            <div id="form2" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>💬 Tin nhắn Zalo ngắn gọn</h3>
+                <div class="form-group">
+                    <label class="form-label">Gửi tới:</label>
+                    <select class="form-input" id="recipient2">
+                        <option value="phụ huynh">Phụ huynh</option>
+                        <option value="học sinh">Học sinh</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nội dung cần nhắn:</label>
+                    <input type="text" class="form-input" id="content2" placeholder="VD: Nhắc nộp bài tập, thông báo lịch học...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(2)">Tạo Prompt</button>
+            </div>
+
+            <div id="form3" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>🌟 Lời khen - động viên học sinh</h3>
+                <div class="form-group">
+                    <label class="form-label">Tên học sinh:</label>
+                    <input type="text" class="form-input" id="studentName3" placeholder="VD: Minh, An, Hương...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Thành tích cần khen:</label>
+                    <input type="text" class="form-input" id="achievement3" placeholder="VD: Đạt điểm cao, giúp đỡ bạn, tích cực phát biểu...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(3)">Tạo Prompt</button>
+            </div>
+
+            <div id="form4" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>💝 Thư cảm ơn phụ huynh</h3>
+                <div class="form-group">
+                    <label class="form-label">Sự kiện vừa diễn ra:</label>
+                    <select class="form-input" id="eventType4">
+                        <option value="họp phụ huynh">Họp phụ huynh</option>
+                        <option value="sự kiện">Sự kiện khác</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chi tiết sự kiện (nếu chọn "sự kiện khác"):</label>
+                    <input type="text" class="form-input" id="eventDetail4" placeholder="VD: Ngày hội thể thao, buổi biểu diễn văn nghệ...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(4)">Tạo Prompt</button>
+            </div>
+
+            <div id="form5" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>📝 Lời kêu gọi đăng ký/tham gia</h3>
+                <div class="form-group">
+                    <label class="form-label">Hoạt động cần đăng ký:</label>
+                    <input type="text" class="form-input" id="activity5" placeholder="VD: CLB tiếng Anh, nghỉ trưa, ngoại khóa bóng đá...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(5)">Tạo Prompt</button>
+            </div>
+
+            <div id="form6" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>📋 Nội quy/quy định lớp</h3>
+                <div class="form-group">
+                    <label class="form-label">Tên lớp:</label>
+                    <input type="text" class="form-input" id="className6" placeholder="VD: 6A1, 7B2, 8C3...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Năm học:</label>
+                    <input type="text" class="form-input" id="schoolYear6" placeholder="VD: 2024-2025">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(6)">Tạo Prompt</button>
+            </div>
+
+            <div id="form7" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>👥 Thông báo họp phụ huynh</h3>
+                <div class="form-group">
+                    <label class="form-label">Tên lớp:</label>
+                    <input type="text" class="form-input" id="className7" placeholder="VD: 6A1, 7B2, 8C3...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Thời gian họp:</label>
+                    <input type="text" class="form-input" id="meetingTime7" placeholder="VD: 19h00 thứ 7, ngày 15/12/2024">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Địa điểm:</label>
+                    <input type="text" class="form-input" id="location7" placeholder="VD: Phòng 201, Hội trường trường...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(7)">Tạo Prompt</button>
+            </div>
+
+            <div id="form8" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>🎉 Lời chúc đầu năm/cuối kỳ</h3>
+                <div class="form-group">
+                    <label class="form-label">Tên lớp:</label>
+                    <input type="text" class="form-input" id="className8" placeholder="VD: 6A1, 7B2, 8C3...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dịp chúc mừng:</label>
+                    <select class="form-input" id="occasion8">
+                        <option value="năm học mới">Năm học mới</option>
+                        <option value="tổng kết học kỳ">Tổng kết học kỳ</option>
+                    </select>
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(8)">Tạo Prompt</button>
+            </div>
+
+            <div id="form9" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>❓ Câu hỏi gợi mở phụ huynh</h3>
+                <div class="form-group">
+                    <label class="form-label">Chủ đề buổi họp:</label>
+                    <input type="text" class="form-input" id="topic9" placeholder="VD: Kết quả học tập, định hướng nghề nghiệp, kỷ luật lớp...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(9)">Tạo Prompt</button>
+            </div>
+
+            <div id="form10" class="form-section">
+                <button class="back-btn" onclick="goBack()">← Quay lại</button>
+                <h3>🚨 Tin nhắn khẩn cấp</h3>
+                <div class="form-group">
+                    <label class="form-label">Loại sự cố:</label>
+                    <select class="form-input" id="urgentType10">
+                        <option value="nghỉ học đột xuất">Nghỉ học đột xuất</option>
+                        <option value="thay đổi lịch học">Thay đổi lịch học</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chi tiết sự cố:</label>
+                    <input type="text" class="form-input" id="urgentDetail10" placeholder="VD: Do thời tiết xấu, do giáo viên bận việc đột xuất...">
+                </div>
+                <button class="generate-btn" onclick="generatePrompt(10)">Tạo Prompt</button>
+            </div>
+
+            <!-- Result section -->
+            <div id="resultSection" class="result-section">
+                <div class="result-header">
+                    <div class="result-title">✨ Prompt đã tạo</div>
+                    <button class="copy-btn" onclick="copyResult()">📋 Sao chép</button>
+                </div>
+                <div id="resultContent" class="result-content"></div>
+                
+                <div class="share-buttons">
+                    <button class="share-btn share-chatgpt" onclick="shareToApp('chatgpt')">
+                        🤖 ChatGPT
+                    </button>
+                    <button class="share-btn share-claude" onclick="shareToApp('claude')">
+                        🧠 Claude
+                    </button>
+                    <button class="share-btn share-gemini" onclick="shareToApp('gemini')">
+                        ✨ Gemini
+                    </button>
+                    <button class="share-btn share-zalo mobile-only" onclick="shareToApp('zalo')">
+                        💬 Zalo
+                    </button>
+                    <button class="share-btn share-messenger mobile-only" onclick="shareToApp('messenger')">
+                        📱 Messenger
+                    </button>
+                    <button class="share-btn share-whatsapp mobile-only" onclick="shareToApp('whatsapp')">
+                        📞 WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCategory = null;
+
+        // Category selection
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const category = this.dataset.category;
+                showForm(category);
+            });
+        });
+
+        function showForm(category) {
+            // Hide category selection
+            document.getElementById('categorySelection').style.display = 'none';
+            
+            // Hide all forms
+            document.querySelectorAll('.form-section').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            // Show selected form
+            document.getElementById(`form${category}`).classList.add('active');
+            currentCategory = category;
+        }
+
+        function goBack() {
+            // Hide all forms
+            document.querySelectorAll('.form-section').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            // Hide result section
+            document.getElementById('resultSection').classList.remove('active');
+            
+            // Show category selection
+            document.getElementById('categorySelection').style.display = 'block';
+            currentCategory = null;
+        }
+
+        function generatePrompt(category) {
+            let prompt = '';
+            
+            switch(category) {
+                case 1:
+                    const audience1 = document.getElementById('audience1').value;
+                    const event1 = document.getElementById('event1').value;
+                    prompt = `Đóng vai trò giáo viên chủ nhiệm xuất sắc có 20 năm kinh nghiệm, hãy viết thông báo gửi tới [đối tượng: ${audience1}] về [sự kiện/nội dung: ${event1}].
+Văn phong: ngắn gọn, rõ ràng, trang trọng, lịch sự.
+Từ khóa: #TrangTrọng #RõRàng`;
+                    break;
+                    
+                case 2:
+                    const recipient2 = document.getElementById('recipient2').value;
+                    const content2 = document.getElementById('content2').value;
+                    prompt = `Hãy viết tin nhắn ngắn gọn (dưới 100 từ) gửi [${recipient2}] về [nội dung: ${content2}].
+Văn phong: thân mật, gần gũi, dễ đọc, thêm emoji nếu phù hợp.
+Từ khóa: #ThânMật #NgắnGọn`;
+                    break;
+                    
+                case 3:
+                    const studentName3 = document.getElementById('studentName3').value;
+                    const achievement3 = document.getElementById('achievement3').value;
+                    prompt = `Bạn là giáo viên chủ nhiệm tâm huyết, hãy viết lời khen gửi trong nhóm lớp cho học sinh [tên: ${studentName3}] vì [thành tích: ${achievement3}].
+Văn phong: tích cực, khích lệ, thêm icon cảm xúc phù hợp.
+Từ khóa: #KhíchLệ #ThânMật #TíchCực`;
+                    break;
+                    
+                case 4:
+                    const eventType4 = document.getElementById('eventType4').value;
+                    const eventDetail4 = document.getElementById('eventDetail4').value;
+                    const finalEvent4 = eventType4 === 'sự kiện' ? eventDetail4 : eventType4;
+                    prompt = `Đóng vai trò giáo viên chủ nhiệm xuất sắc, hãy viết thư cảm ơn phụ huynh sau buổi [${finalEvent4}].
+Văn phong: trân trọng, ấm áp, nhấn mạnh tinh thần đồng hành – hợp tác.
+Độ dài: 200–250 từ.
+Từ khóa: #TrangTrọng #BiếtƠn #HợpTác`;
+                    break;
+                    
+                case 5:
+                    const activity5 = document.getElementById('activity5').value;
+                    prompt = `Hãy viết lời kêu gọi phụ huynh/học sinh đăng ký [hoạt động: ${activity5}].
+Văn phong: thuyết phục, thân thiện, nhấn mạnh lợi ích và ý nghĩa.
+Độ dài tối đa: 150 từ.
+Từ khóa: #TruyềnCảmHứng #ThânMật #ThuyếtPhục`;
+                    break;
+                    
+                case 6:
+                    const className6 = document.getElementById('className6').value;
+                    const schoolYear6 = document.getElementById('schoolYear6').value;
+                    prompt = `Bạn là giáo viên chủ nhiệm nghiêm khắc nhưng thân thiện, hãy viết nội quy lớp [lớp: ${className6}] năm học [năm: ${schoolYear6}].
+Trình bày: dạng bullet, ngắn gọn, dễ nhớ.
+Cuối cùng thêm 1 câu khích lệ tinh thần.
+Từ khóa: #RõRàng #NghiêmTúc #KhíchLệ`;
+                    break;
+                    
+                case 7:
+                    const className7 = document.getElementById('className7').value;
+                    const meetingTime7 = document.getElementById('meetingTime7').value;
+                    const location7 = document.getElementById('location7').value;
+                    prompt = `Hãy viết thông báo họp phụ huynh cho lớp [lớp: ${className7}], thời gian [${meetingTime7}], địa điểm [${location7}].
+Văn phong: rõ ràng, tôn trọng, lịch sự.
+Có 2 phần: (1) Thông tin họp, (2) Lời nhấn mạnh sự quan trọng của sự hiện diện.
+Từ khóa: #TrangTrọng #RõRàng #TônTrọng`;
+                    break;
+                    
+                case 8:
+                    const className8 = document.getElementById('className8').value;
+                    const occasion8 = document.getElementById('occasion8').value;
+                    prompt = `Đóng vai giáo viên chủ nhiệm tâm huyết, hãy viết lời chúc cho học sinh lớp [lớp: ${className8}] nhân dịp [${occasion8}].
+Văn phong: tích cực, truyền cảm hứng, khích lệ tinh thần học tập.
+Độ dài: 80–120 từ.
+Từ khóa: #TruyềnCảmHứng #KhíchLệ`;
+                    break;
+                    
+                case 9:
+                    const topic9 = document.getElementById('topic9').value;
+                    prompt = `Bạn là giáo viên chủ nhiệm giỏi giao tiếp, hãy viết 3 câu hỏi ngắn gọn, đánh trúng tâm lý để gợi mở sự tham gia của phụ huynh trong buổi họp lớp về chủ đề [${topic9}].
+Từ khóa: #ThânMật #GợiMở #NgắnGọn`;
+                    break;
+                    
+                case 10:
+                    const urgentType10 = document.getElementById('urgentType10').value;
+                    const urgentDetail10 = document.getElementById('urgentDetail10').value;
+                    prompt = `Hãy viết tin nhắn khẩn cấp (dưới 60 từ) gửi tới phụ huynh về [sự cố: ${urgentType10} - ${urgentDetail10}].
+Văn phong: rõ ràng, dễ hiểu, chính xác.
+Từ khóa: #NgắnGọn #KhẩnCấp #RõRàng`;
+                    break;
+            }
+            
+            // Show result
+            document.getElementById('resultContent').textContent = prompt;
+            document.getElementById('resultSection').classList.add('active');
+        }
+
+        function copyResult() {
+            const resultContent = document.getElementById('resultContent').textContent;
+            navigator.clipboard.writeText(resultContent).then(() => {
+                const copyBtn = document.querySelector('.copy-btn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ Đã sao chép!';
+                copyBtn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.style.background = '#28a745';
+                }, 2000);
+            });
+        }
+
+        function shareToApp(app) {
+            const resultContent = document.getElementById('resultContent').textContent;
+            const encodedText = encodeURIComponent(resultContent);
+            
+            // Detect device type
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const isAndroid = /Android/.test(navigator.userAgent);
+            const isMobile = isIOS || isAndroid;
+            
+            // Copy to clipboard first for backup
+            navigator.clipboard.writeText(resultContent).then(() => {
+                showShareFeedback(app);
+                
+                switch(app) {
+                    case 'chatgpt':
+                        // Direct to ChatGPT web for all devices
+                        window.open(`https://chatgpt.com/`, '_blank');
+                        break;
+                        
+                    case 'claude':
+                        // Direct to Claude web for all devices
+                        window.open(`https://claude.ai/`, '_blank');
+                        break;
+                        
+                    case 'gemini':
+                        // Direct to Gemini web for all devices
+                        window.open(`https://gemini.google.com/app`, '_blank');
+                        break;
+                        
+                    case 'zalo':
+                        if (isIOS) {
+                            // iOS Zalo
+                            window.location.href = `zalo://share?text=${encodedText}`;
+                            setTimeout(() => {
+                                if (confirm('Không thể mở ứng dụng Zalo. Bạn có muốn mở Zalo Web không?')) {
+                                    window.open(`https://chat.zalo.me/`, '_blank');
+                                }
+                            }, 2000);
+                        } else if (isAndroid) {
+                            // Android Zalo
+                            window.location.href = `intent://share?text=${encodedText}#Intent;scheme=zalo;package=com.zing.zalo;end`;
+                            setTimeout(() => {
+                                if (confirm('Không thể mở ứng dụng Zalo. Bạn có muốn mở Zalo Web không?')) {
+                                    window.open(`https://chat.zalo.me/`, '_blank');
+                                }
+                            }, 2000);
+                        } else {
+                            // Desktop: Direct to web
+                            window.open(`https://chat.zalo.me/`, '_blank');
+                        }
+                        break;
+                        
+                    case 'messenger':
+                        if (isIOS) {
+                            // iOS Messenger
+                            window.location.href = `fb-messenger://share?text=${encodedText}`;
+                            setTimeout(() => {
+                                if (confirm('Không thể mở ứng dụng Messenger. Bạn có muốn mở Messenger Web không?')) {
+                                    window.open(`https://www.messenger.com/`, '_blank');
+                                }
+                            }, 2000);
+                        } else if (isAndroid) {
+                            // Android Messenger
+                            window.location.href = `intent://share?text=${encodedText}#Intent;scheme=fb-messenger;package=com.facebook.orca;end`;
+                            setTimeout(() => {
+                                if (confirm('Không thể mở ứng dụng Messenger. Bạn có muốn mở Messenger Web không?')) {
+                                    window.open(`https://www.messenger.com/`, '_blank');
+                                }
+                            }, 2000);
+                        } else {
+                            // Desktop: Direct to web
+                            window.open(`https://www.messenger.com/`, '_blank');
+                        }
+                        break;
+                        
+                    case 'whatsapp':
+                        if (isIOS) {
+                            // iOS WhatsApp
+                            window.location.href = `whatsapp://send?text=${encodedText}`;
+                            setTimeout(() => {
+                                if (confirm('Không thể mở ứng dụng WhatsApp. Bạn có muốn mở WhatsApp Web không?')) {
+                                    window.open(`https://web.whatsapp.com/`, '_blank');
+                                }
+                            }, 2000);
+                        } else if (isAndroid) {
+                            // Android WhatsApp
+                            window.location.href = `intent://send?text=${encodedText}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
+                            setTimeout(() => {
+                                if (confirm('Không thể mở ứng dụng WhatsApp. Bạn có muốn mở WhatsApp Web không?')) {
+                                    window.open(`https://web.whatsapp.com/`, '_blank');
+                                }
+                            }, 2000);
+                        } else {
+                            // Desktop: Direct to web
+                            window.open(`https://web.whatsapp.com/`, '_blank');
+                        }
+                        break;
+                }
+            }).catch(() => {
+                // Fallback if clipboard fails
+                showShareFeedback(app);
+                alert('Prompt đã được tạo! Vui lòng sao chép thủ công và dán vào ứng dụng.');
+            });
+        }
+
+        function showShareFeedback(app) {
+            // Create temporary feedback message
+            const feedback = document.createElement('div');
+            feedback.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4facfe;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                font-weight: 500;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            feedback.innerHTML = `✅ Đã sao chép prompt và mở ${app.charAt(0).toUpperCase() + app.slice(1)}!`;
+            document.body.appendChild(feedback);
+            
+            // Add animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                feedback.remove();
+                style.remove();
+            }, 3000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9747b651705ace7f',t:'MTc1NjA4OTQ5NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
